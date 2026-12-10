@@ -124,14 +124,10 @@ export const T = {
     lede: `Japan sets its minimum wage by prefecture, not nationally. Here are the FY2026 figures for all 47 — ranked from highest to lowest, with the raise and the date each one takes effect. The new rates phase in between ${fmtDate(effFrom, "en")} and ${fmtDate(effTo, "en")}, so check your prefecture's date before quoting the number.`,
     tldrH: "Short answer",
     tldr: `Japan's minimum wage is set per prefecture. Under the FY2026 revision, ${esc(highest.pref)} is highest at ${yen(highest.amount)}/hour; ${lowestPrefs.map(esc).join(", ")} ${lowestPrefs.length > 1 ? "are" : "is"} lowest at ${yen(lowest.amount)}. The national weighted average rises ${yen(DATA.national_raise)} to ${yen(DATA.national_weighted_average)} (+${natPct}%), the second-largest increase since the guideline system began in 1978. Each prefecture's new rate applies from its own effective date (${fmtDate(effFrom, "en")} – ${fmtDate(effTo, "en")}); until then the FY2025 rate is the legal floor. All figures are hourly, before tax.`,
-    sourceLine: `Source: Ministry of Health, Labour and Welfare (MHLW), <em>FY2026 Regional Minimum Wages — council reports of all 47 prefectures (3 September 2026)</em>. Figures are the prefectural hourly minimum (地域別最低賃金), before tax and social insurance.`,
-    phaseH: "⚠ NEW RATES ARE PHASING IN — CHECK YOUR PREFECTURE'S DATE",
-    phase: [
-      `<b>The table shows the FY2026 rates.</b> All 47 prefectural councils reported their figures by <b>3 September 2026</b>, and each rate takes effect on the date in the <em>Effective</em> column — from <b>${fmtDate(effFrom, "en")}</b> (${prefList(effFromPrefs.slice(0, 6).map((p) => p.pref), "and")} and ${effFromPrefs.length - 6} others) to <b>${fmtDate(effTo, "en")}</b> (${effToPrefs.join(", ")}).`,
-      `<b>Before your prefecture's date, the FY2025 rate is still the legal floor</b> — the new figure minus the raise shown next to it (${highest.pref}: ${yen(highest.prev)} until ${fmtDate(highest.effective, "en")}, then ${yen(highest.amount)}). On a desktop, hover over the raise to see the old and new rate.`,
-      `A council report becomes final when the prefectural Labour Bureau Director issues the decision; MHLW notes that an effective date can still move if objections are filed. Confirm your prefecture on the <a href="${MHLW_LIST}" target="_blank" rel="noopener">MHLW list</a> before relying on it.`,
-    ],
-    phaseSrc: `Source: MHLW press release, 3 September 2026 — <a href="${MHLW_RELEASE}" target="_blank" rel="noopener">all 47 prefectures reported</a> · <a href="${MHLW_PDF}" target="_blank" rel="noopener">prefecture table (PDF)</a>`,
+    // 2026-12-10: English only — the table follows the short answer, and the phasing-in box and the
+    // top source line are folded into this one line under the table (source stays at the end too).
+    tableFirst: true,
+    phaseLine: `⚠ New rates start on a different date in each prefecture (Effective column) — confirm yours on the <a href="${MHLW_LIST}" target="_blank" rel="noopener">MHLW list</a>. Source: <a href="${MHLW_PDF}" target="_blank" rel="noopener">MHLW prefecture table, 3 Sep 2026 (PDF)</a>.`,
     glanceH: "At a glance",
     g1: "National weighted average", g1sub: `up +${yen(DATA.national_raise).slice(1)} (+${natPct}%) on the year`,
     g2: "Highest", g2sub: `${esc(highest.pref)}`,
@@ -372,12 +368,13 @@ function page(lang) {
   // Phasing-in notice. Deliberately louder than .mw-tldr: between the council reports (Sept) and each
   // prefecture's effective date (Oct–Dec) the common error is quoting the new figure as if it were
   // already owed. The box states what applies today and links the reader to MHLW's list.
-  const phase = `
+  // The English page (tableFirst) has no box: one line under the table instead (t.phaseLine, 2026-12-10).
+  const phase = t.phase ? `
   <div class="mw-next">
     <div class="mw-next-h">${esc(t.phaseH)}</div>
     ${t.phase.map((p) => `<p>${p}</p>`).join("\n    ")}
     <p class="mw-next-src">${t.phaseSrc}</p>
-  </div>`;
+  </div>` : "";
 
   const table = `
   <div class="mw-tablewrap">
@@ -398,6 +395,31 @@ function page(lang) {
   </div>`;
 
   const faqHtml = t.faq.map(([q, a]) => `<p><b>Q. ${esc(q)}</b><br>A. ${a}</p>`).join("\n  ");
+
+  // Section order between the short answer and "What this means for your paycheck".
+  // tableFirst (English, 2026-12-10): table + one-line note, Japan Living Fit box, at a glance.
+  // Otherwise (translations): source line, phasing-in box, at a glance, table, Japan Living Fit box.
+  const glanceSec = `
+  <h2>${esc(t.glanceH)}</h2>
+  ${glance}`;
+  const tableSec = `
+  <h2>${esc(t.tableH)}</h2>
+  <p style="font-size:13.5px;color:var(--muted);margin:2px 0 0">${esc(t.tableNote)}</p>
+  ${table}`;
+  const middle = t.tableFirst
+    ? `
+${tableSec}
+  <div class="mw-src">${t.phaseLine}</div>
+${jlf}
+${glanceSec}
+`
+    : `
+  <div class="mw-src">${t.sourceLine}</div>
+${phase}
+${glanceSec}
+${tableSec}
+${jlf}
+`;
 
   return `<!DOCTYPE html>
 <html lang="${t.htmlLang}">
@@ -471,18 +493,7 @@ ${hreflang}
   </div>
   <p class="lede">${esc(t.lede)}</p>
 
-  <div class="mw-tldr"><b>${esc(t.tldrH)}</b><p>${t.tldr}</p></div>
-  <div class="mw-src">${t.sourceLine}</div>
-${phase}
-
-  <h2>${esc(t.glanceH)}</h2>
-  ${glance}
-
-  <h2>${esc(t.tableH)}</h2>
-  <p style="font-size:13.5px;color:var(--muted);margin:2px 0 0">${esc(t.tableNote)}</p>
-  ${table}
-${jlf}
-
+  <div class="mw-tldr"><b>${esc(t.tldrH)}</b><p>${t.tldr}</p></div>${middle}
   <h2>${esc(t.payH)}</h2>
   <p>${t.pay}</p>
 

@@ -180,6 +180,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:28px}
 .ktable td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ktable .pk{font-family:'Noto Sans JP',sans-serif;color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
 .ktable .kcta a{font:700 12px/1 var(--sans);background:var(--ink);color:#f5efe3;padding:8px 12px;border-radius:999px;text-decoration:none;display:inline-block;white-space:nowrap}
+/* 2026-12-10: on a phone the table scrolls sideways and the last "Find it" column sat
+   off-screen. Pin that column to the right edge of the scroll box. */
+@media (max-width:620px){
+  .ktable td.kcta,.ktable:has(td.kcta) th:last-child{position:sticky;right:0;z-index:1;box-shadow:-6px 0 6px -4px rgba(28,26,22,.2)}
+  .ktable tbody tr:nth-child(odd) td.kcta{background:var(--paper)}
+}
 
 .kreview{background:var(--white);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r);padding:16px 18px;margin:18px 0}
 .kreview h3{margin:0 0 8px;font-family:var(--serif);font-size:21px}

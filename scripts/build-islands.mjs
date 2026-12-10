@@ -60,15 +60,12 @@ const TABLE = `<div class="prose"><p>Sort by population or size, filter by regio
 <tbody>
 ${[...list].sort((a, b) => REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) || b.pop - a.pop).map(tr).join('\n')}
 </tbody></table></div>
-<p class="credits">${list.length} inhabited islands. Population, households, area, coastline and elevation are the figures printed in <i>SHIMADAS</i> (Japan Islands Center, 2019 edition), which takes them from the 2015 national census and Geospatial Information Authority mapping — so they are a decade old and every small island has lost people since. "Read more" links to the English Wikipedia article where we could verify one.</p>`;
+<p class="credits">Figures: <i>SHIMADAS</i> (Japan Islands Center, 2019 edition), from the 2015 national census and Geospatial Information Authority mapping — small islands have fewer people now, so treat each population as an upper bound.</p>`;
 
 const HOW = `${fig(SLUG, 'ferry')}
 <div class="prose">
-<p>Japan counts <b>over 14,000 islands</b>. Only a few hundred have people living on them, and that list is the useful one: an island with residents has a boat, somewhere to stay or at least somewhere to eat, and a reason to exist that is not just a rock with a name.</p>
-<p>The roster here is the inhabited-island list from <i>SHIMADAS</i> (シマダス), the reference the Japan Islands Center publishes — the book Japanese island travellers actually use, and one that has never been translated. There is no equivalent in English: the English Wikipedia's list of Japanese islands gives names and little else, and every "hidden islands of Japan" article is one writer's shortlist of the same dozen places.</p>
-<p>So this is the plain thing nobody has put online in English — <b>all ${list.length} inhabited islands</b>, with the population and area printed beside each one, sortable, with the prefecture guide and, where one exists, the English Wikipedia article one click away.</p>
-</div>
-<div class="callout"><b>Two things to know before you use the numbers.</b> They are the 2015 census figures as printed in the 2019 edition, so every small island has fewer people now than the table says — treat each one as an upper bound. And the romanised names are derived from each island's Japanese reading, so a few will not match the spelling a ferry company uses; the kanji under each name is the reliable one.</div>`;
+<p>The roster is the inhabited-island list in <i>SHIMADAS</i> (シマダス), the reference the Japan Islands Center publishes — <b>all ${list.length} inhabited islands</b>, with population and area beside each. The prefecture guide and, where one exists, the English Wikipedia article are one click away. An island with residents has a boat, somewhere to stay or at least somewhere to eat. The romanised names are derived from each island's Japanese reading, so a few will not match the spelling a ferry company uses; the kanji under each name is the reliable one.</p>
+</div>`;
 
 const smallestArea = [...list].sort((a, b) => a.area - b.area)[0];
 const NUMBERS = `<div class="nums">
@@ -77,8 +74,7 @@ const NUMBERS = `<div class="nums">
 <div class="num"><div class="v">${fmt(byPop[0].pop)}</div><div class="l">Smallest population</div><div class="s">${esc(byPop[0].name)}, ${esc(byPop[0].prefEn)}</div></div>
 <div class="num"><div class="v">${areaFmt(smallestArea.area)}</div><div class="l">Smallest island, km²</div><div class="s">${esc(smallestArea.name)}, ${esc(smallestArea.prefEn)}</div></div>
 <div class="num"><div class="v">${REGIONS.filter(r => list.some(i => i.region === r)).length}</div><div class="l">Regions</div><div class="s">Hokkaido to Okinawa</div></div>
-</div>
-<p class="nums-src">Source: SHIMADAS (Japan Islands Center, 2019 edition); its figures come from the 2015 national census and Geospatial Information Authority mapping.</p>`;
+</div>`;
 
 const card = (key, title, body) => `<div class="card"><div class="imgw">${img(SLUG, key, title)}</div><div class="b"><h3>${title}</h3><p>${body}</p></div><div class="cred">${credit(SLUG, key)}</div></div>`;
 
@@ -160,7 +156,7 @@ ${hero({ slug: SLUG, key: 'hero', stamp: '島', stampSmall: 'ISLANDS', kicker: `
   ${section('07', 'japanese', 'The Japanese you\'ll actually use', SPEAK)}
   ${faqSection('08', FAQ)}
   ${section('09', 'next', 'Read next', NEXT)}
-  <p class="disc">Sources: island roster and figures — <i>SHIMADAS: A Guide to the Islands of Japan</i> (日本の島ガイド シマダス), Japan Islands Center, 2019 edition (ISBN 978-4-931230-38-5); its figures come from the 2015 national census (population, households), the Geospatial Information Authority of Japan (area, elevation) and coastal statistics (coastline). Only published figures are reproduced here; no text from the book is used. Readings and English article links were matched to each island's Japanese Wikipedia article and verified by prefecture, because many Japanese islands share a name — 14 are called Ōshima. Where two islands claimed the same article, both links were dropped rather than guessed. A blank in "Read more" means we could not verify an English article for that island, not that none exists. Photos are Creative Commons — credits under each image.</p>
+  <p class="disc">Sources: <i>SHIMADAS: A Guide to the Islands of Japan</i> (日本の島ガイド シマダス), Japan Islands Center, 2019 edition (ISBN 978-4-931230-38-5), whose figures come from the 2015 national census and the Geospatial Information Authority of Japan; readings and English article links from each island's Japanese Wikipedia article. Photos are Creative Commons — credits under each image.</p>
 </main>
 ${footer()}
 

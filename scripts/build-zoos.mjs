@@ -66,8 +66,7 @@ ${card('tama', 'For a whole day', 'Tama, Zoorasia, Higashiyama, Tobe, Noichi and
 </div>`;
 
 const HOW = `<div class="prose">
-<p>The list is the zoo half of the <a href="https://www.jaza.jp/search-enkan" rel="noopener">JAZA member roster</a> — the Japanese Association of Zoos and Aquariums, whose members sign up to shared welfare and husbandry standards. That gives ${list.length} zoos and animal parks, from Ueno to a squirrel garden in Machida, and leaves out roadside animal attractions that are not members. We then read each zoo's own site for the adult ticket, hours and closed days. The aquarium half of the same roster is <a href="japan-aquariums-compared.html">its own table</a>.</p>
-<p>Two honesty notes. Where a site could not be read by machine this month (${unverified.length} of them — a couple were down or moved), the row says so and carries the last published price; the table is re-checked monthly. And the "why go" column is ours; the numbers are theirs.</p>
+<p>${list.length} zoos and animal parks from the <a href="https://www.jaza.jp/search-enkan" rel="noopener">JAZA member roster</a> (non-member roadside attractions left out), with ticket, hours and closed days read from each zoo's own site. Aquariums have <a href="japan-aquariums-compared.html">their own table</a>.</p>
 </div>`;
 
 const SPEAK = `<div class="speak">
@@ -97,7 +96,7 @@ ${hero({ slug: SLUG, key: 'hero', stamp: '動', stampSmall: 'ZOOS', kicker: `Jap
   <div class="sum">
     <div>
       <p class="lede">Japan's zoos are cheap, plentiful and uneven — a ¥500 municipal zoo with a world-class primate house can share a prefecture with a concrete bear pit from 1965. This is every zoo in the JAZA roster, ${list.length} of them, in one table, so you can tell which is which before you go.</p>
-      <p>Adult ticket, hours, closed days and what each one is for, read from the official sites; then which are free, where Japan's own species are, which safari parks are worth the drive, and an honest paragraph on welfare from a biologist.</p>
+      <p>Adult ticket, hours, closed days and what each one is for, read from the official sites; then which are free, where Japan's own species are, and which safari parks are worth the drive.</p>
       <div class="chips"><span class="chip">${list.length} zoos</span><span class="chip">${free.length} free</span><span class="chip">median ticket ${yen(median)}</span><span class="chip">7 safari parks</span><span class="chip">updated ${date}</span></div>
     </div>
     <div class="locbox"><div class="lbl">Jump to<b>What you came for</b></div><div style="display:grid;gap:8px;margin-top:64px">
@@ -106,8 +105,8 @@ ${hero({ slug: SLUG, key: 'hero', stamp: '動', stampSmall: 'ZOOS', kicker: `Jap
   </div>
   ${mosaic(SLUG, ['tama', 'koala', 'fuji'])}
   ${section('01', 'how', 'How this list was built', HOW)}
-  ${section('02', 'honest', 'Are Japanese zoos bad? An honest answer', HONEST)}
-  ${section('03', 'table', `The table: all ${list.length}, sortable by price`, TABLE)}
+  ${section('02', 'table', `The table: all ${list.length}, sortable by price`, TABLE)}
+  ${section('03', 'honest', 'Are Japanese zoos bad?', HONEST)}
   ${section('04', 'picks', 'Which one, for what', PICKS)}
   ${section('05', 'native', 'Where to see Japan\'s own animals', NATIVE)}
   ${section('06', 'japanese', 'The Japanese you\'ll actually use', SPEAK)}
