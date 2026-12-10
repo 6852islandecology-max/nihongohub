@@ -64,7 +64,47 @@ const SUBJECT_OVERRIDE = {
   'japan-station-melodies-by-region': '323 series train on the Osaka Loop Line',
   'japanese-razors-feather-kai-guide': 'Feather Popular double-edge safety razor, made in Seki',
   'japanese-hand-tools-saws-chisels-planes-guide': 'Japanese dozuki pull saw with a replaceable blade',
+  // photo-less articles (2026-12-10). Place names only where the Commons record gives them.
+  'jlpt-textbooks-best-books': 'Students studying at a shared desk, seen from above',
+  'minimum-wage-japan-2025': 'A 2013 help-wanted sign: ¥1,050 an hour by day, ¥1,320 at night',
+  'how-to-buy-from-surugaya': 'Suruga-ya store in Takatsuki, Osaka',
+  'japanese-whetstones-guide': 'Sharpening a kitchen knife on a whetstone',
+  'japan-stores-that-dont-ship-overseas': 'Suruga-ya main store at night, Shizuoka',
+  'japanese-train-sets-plarail-kato-guide': 'Electric Plarail steam train set from 1961 on its blue track',
+  'moving-to-japan-guide': 'Apartment buildings behind a shrine in Asakusa, Tokyo',
+  'manhole-dam-card-binders-guide': 'Water release at Kurobe Dam, Toyama',
+  'japan-sukashi-block-walls': 'Decorative concrete screen block (sukashi block)',
+  'jlpt-n5-study-roadmap': 'Practising hiragana on a whiteboard in a beginner Japanese class, Okinawa',
+  'matcha-tea-ceremony-sets-guide': 'Whisking matcha with a bamboo whisk (chasen)',
+  'buy-retro-games-from-japan': 'Shelves of boxed retro games at Super Potato, Akihabara',
+  'japan-premium-experiences': 'A host preparing tea at a tea ceremony in Kyoto',
+  'jft-basic-tokutei-ginou-guide': 'Construction workers at Himeji Castle',
+  'science-jewel-beetle-polarized-light-japan': 'Japanese jewel beetle (Chrysochroa fulgidissima) on a tree trunk',
+  'japan-first-two-weeks-checklist': 'Minato City Office, Tokyo',
+  'pokemon-gotochi-postcards-japan': 'Osaka Central Post Office',
+  'sumo-morning-practice-tokyo': 'Morning practice at Arashio stable, Tokyo, 2014',
+  'science-ladybird-thermal-melanism-japan': 'Harlequin ladybirds of two colour forms mating (Harmonia axyridis)',
+  'science-death-feigning-beetles-japan': 'Sweetpotato weevil (Cylas formicarius)',
+  'science-swallowtail-mimicry-supergene-japan': 'Common Mormon swallowtails (Papilio polytes) mating in Kerala, India',
+  'animal-colors-japan-science': 'A striped wild boar piglet',
+  'science-skink-blue-tail-autotomy-japan': 'Young Japanese five-lined skink with its blue tail',
+  'science-countershading-japan': 'Chub mackerel (Scomber japonicus) just landed in San Diego',
+  'science-eyespots-deimatic-display-japan': 'Japanese giant silk moth (Saturnia japonica arisana, a Taiwanese subspecies)',
+  'science-butterfly-uv-mate-recognition-japan': 'Small white butterflies (Pieris rapae) mating',
+  'science-hare-coat-color-mismatch-japan': 'Hokkaido mountain hare (Lepus timidus ainu) in its white winter coat',
+  'science-wasp-mullerian-mimicry-japan': 'Japanese giant hornet queen (Vespa mandarinia japonica) on a tree trunk',
+  'science-akiakane-red-dragonfly-japan': 'Male autumn darter (Sympetrum frequens), Gifu',
+  'science-newt-aposematism-toxin-japan': 'Japanese fire-bellied newt showing its red belly, Fukui',
 };
+
+// Photos taken outside Japan, or whose place is not recorded: the alt text gets no ", Japan".
+const NO_JAPAN_SUFFIX = new Set([
+  'jlpt-textbooks-best-books', 'japanese-whetstones-guide', 'matcha-tea-ceremony-sets-guide',
+  'science-jewel-beetle-polarized-light-japan', 'science-ladybird-thermal-melanism-japan',
+  'science-death-feigning-beetles-japan', 'science-swallowtail-mimicry-supergene-japan',
+  'animal-colors-japan-science', 'science-countershading-japan',
+  'science-eyespots-deimatic-display-japan', 'science-butterfly-uv-mate-recognition-japan',
+]);
 
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 
@@ -239,7 +279,8 @@ async function processSlug(slug, report) {
     return { slug, ok: true, subject };
   }
   const { outName, w, h } = await buildImage(slug, e, subject);
-  const alt = isPref ? `${subject}, ${pref} Prefecture, Japan` : `${subject}, Japan`;
+  const alt = isPref ? `${subject}, ${pref} Prefecture, Japan`
+    : NO_JAPAN_SUFFIX.has(slug) ? subject : `${subject}, Japan`;
   const fullUrl = `${BASE_URL}/blog/img/${outName}`;
   const artistLink = artistHref ? `<a href="${esc(artistHref)}" target="_blank" rel="noopener nofollow">${esc(artistText)}</a>` : esc(artistText);
   const licLink = (e.license_url) ? `<a href="${esc(e.license_url)}" target="_blank" rel="noopener nofollow">${esc(licLabel)}</a>` : esc(licLabel);

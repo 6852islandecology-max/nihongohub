@@ -15,6 +15,9 @@
  * BlogPosting JSON-LD) をこのスクリプトに取り込んだ。それまでは再実行すると消える状態だった。
  *
  * Run: node scripts/build-minwage.mjs
+ * Then: node scripts/inject-lead-photo.mjs minimum-wage-japan-2025
+ *   (2026-12-10: the lead photo, og:image and JSON-LD ImageObject are added by that script,
+ *   not here, so a rebuild without it drops the photo from all 4 language pages.)
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";

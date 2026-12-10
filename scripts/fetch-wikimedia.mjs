@@ -160,6 +160,38 @@ const TOPIC = {
   'day-trips-from-tokyo-without-the-crowds-mashiko':'MashikoDaiseiGama202410.jpg',
   'day-trips-from-tokyo-without-the-crowds-ikaho':'伊香保温泉 石段街 - panoramio.jpg',
   'day-trips-from-tokyo-without-the-crowds-enoshima':'Constructed areas on Enoshima 9.jpg',
+  // photo-less articles (2026-12-10): exact Commons file titles, chosen by eye. List and reasons:
+  // .secretary/marketing/nihongohub-cc-photo-candidates-2026-12-10.md
+  "jlpt-textbooks-best-books":"Studying for examination. (44482859980).jpg",
+  "minimum-wage-japan-2025":"アルバイト募集 2013 (8730686036).jpg",
+  "how-to-buy-from-surugaya":"Surugaya Takatsuki shop.jpg",
+  "japanese-whetstones-guide":"Whetstone Knife Sharpening, 2015-(01).jpg",
+  "japan-stores-that-dont-ship-overseas":"Surugaya Building at night (54664857301).jpg",
+  "japanese-train-sets-plarail-kato-guide":"Plarail first.jpg",
+  "moving-to-japan-guide":"Apartment buildings behind Asakusa shrine in Tokyo, 2019 - 495.jpg",
+  "manhole-dam-card-binders-guide":"Kurobe Dam (14894503080).jpg",
+  "japan-sukashi-block-walls":"Concrete block 14.jpg",
+  "jlpt-n5-study-roadmap":"MCAS Futenma hosts Japanese language class for service members, families 161129-M-TA471-059.jpg",
+  "matcha-tea-ceremony-sets-guide":"Whisk macca tea.jpg",
+  "buy-retro-games-from-japan":"Akihabara - Super Potato Retro Game Shop (17243583179).jpg",
+  "japan-premium-experiences":"A Japanese Tea Ceremony's Host Preparing Tea - Kyoto, 2023.jpg",
+  "jft-basic-tokutei-ginou-guide":"Himeji Castle Construction Workers (4060073031).jpg",
+  "science-jewel-beetle-polarized-light-japan":"Chrysochroa fulgidissima 01.jpg",
+  "japan-first-two-weeks-checklist":"Minato-Ward-Office-Tokyo-01.jpg",
+  "pokemon-gotochi-postcards-japan":"Osaka Central Postal Office & Japan Post Bank Osaka Branch.jpg",
+  "sumo-morning-practice-tokyo":"Practice at Arashio Stable 2014-08-05.jpg",
+  "science-ladybird-thermal-melanism-japan":"Harlequin ladybirds (Harmonia axyridis) mating.jpg",
+  "science-death-feigning-beetles-japan":"Cylas formicarius (14576849194).jpg",
+  "science-swallowtail-mimicry-supergene-japan":"Papilio polytes mating in Kadavoor.jpg",
+  "animal-colors-japan-science":"Wild boar standing in grass - DPLA - 58344e33a670fd645a9d2f8c53c0f555.jpg",
+  "science-skink-blue-tail-autotomy-japan":"Plestiodon japonicus DSCN2610.t.jpg",
+  "science-countershading-japan":"Scomber japonicus haul.jpg",
+  "science-eyespots-deimatic-display-japan":"Saturnia japonica arisana (28381710100).jpg",
+  "science-butterfly-uv-mate-recognition-japan":"Pieris rapae which copulates 0928.jpg",
+  "science-hare-coat-color-mismatch-japan":"Lepus timidus ainu 2015.jpg",
+  "science-wasp-mullerian-mimicry-japan":"20200512-P1090983 Vespa mandarinia japonica.jpg",
+  "science-akiakane-red-dragonfly-japan":"Sympetrum frequens (male).JPG",
+  "science-newt-aposematism-toxin-japan":"Cynops pyrrhogaster (under s4).jpg",
 };
 const TARGETS = { ...PREF, ...TOPIC };
 
@@ -171,9 +203,12 @@ function stripHtml(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/
 
 async function apiSearch(query) {
   const u = new URL(API);
+  // A query that is a file name is looked up by title, so the search cannot pick a
+  // bigger look-alike file instead (2026-12-10).
+  const exact = /\.(jpe?g|png|webp)$/i.test(query);
   u.search = new URLSearchParams({
-    action: 'query', format: 'json', generator: 'search',
-    gsrsearch: query, gsrnamespace: '6', gsrlimit: '20',
+    action: 'query', format: 'json',
+    ...(exact ? { titles: `File:${query}` } : { generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: '20' }),
     prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '1600',
   }).toString();
   const r = await fetch(u, { headers: { 'User-Agent': UA } });
