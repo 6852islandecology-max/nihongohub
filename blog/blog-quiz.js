@@ -159,6 +159,11 @@
     container.appendChild(a);
   }
 
+  // Per-article Amazon tracking ID (2026-12-20): <meta name="nh-amazon-tag" content="nihongohubcollect-20">
+  // overrides the default tag on that page, so sales can be told apart by article group in the Associates report.
+  var amzTagMeta = document.querySelector('meta[name="nh-amazon-tag"]');
+  if (amzTagMeta && /^[a-z0-9-]+-2[0-9]$/.test(amzTagMeta.content)) AFF.amazon_tag = amzTagMeta.content;
+
   var DOMAIN_PARAM = [
     ['booking.com',      'aid',        AFF.booking_aid],
     ['klook.com',        'aid',        AFF.klook_aid],
