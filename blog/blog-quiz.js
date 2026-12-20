@@ -280,16 +280,27 @@
 
   if (!window.__NH_AFFCLICK__) {
     window.__NH_AFFCLICK__ = true;
-    document.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest && e.target.closest('a[data-aff],a[rel~="sponsored"]');
-      if (!a) return;
-      // Same field shape as lib/site-chrome.js: aff_<partner>__<page-slug>, both parts
-      // [a-z0-9_] with "_" runs collapsed so the first "__" is the delimiter.
+    // Same field shape as lib/site-chrome.js: aff_<partner>__<page-slug>, both parts
+    // [a-z0-9_] with "_" runs collapsed so the first "__" is the delimiter.
+    // 2026-12-20: a plain 'click' misses links opened another way. Middle-click (auxclick)
+    // opens the partner page just like a click, so it counts as aff_. Right-click and
+    // touch long-press only open a menu (the reader may or may not pick "open in new tab"),
+    // so they are counted apart as aff_hold_<partner>__<page>, once per link per page view.
+    var affLink = function (el) { return el && el.closest && el.closest('a[data-aff],a[rel~="sponsored"]'); };
+    var affHeld = [];
+    var affBeacon = function (a, hold) {
       var key = (a.getAttribute('data-aff') || 'link').toLowerCase()
         .replace(/[^a-z0-9_]/g, '').replace(/__+/g, '_').slice(0, 24) || 'link';
-      var page = pageSlug();
-      try { if (window.NH_FUNNEL && window.NH_FUNNEL.track) window.NH_FUNNEL.track('aff_' + key + '__' + page); } catch (e2) {}
-    }, true);
+      if (hold) { if (affHeld.indexOf(a) >= 0) return; affHeld.push(a); }
+      try { if (window.NH_FUNNEL && window.NH_FUNNEL.track) window.NH_FUNNEL.track((hold ? 'aff_hold_' : 'aff_') + key + '__' + pageSlug()); } catch (e2) {}
+    };
+    document.addEventListener('click', function (e) { var a = affLink(e.target); if (a) affBeacon(a, false); }, true);
+    document.addEventListener('auxclick', function (e) { if (e.button !== 1) return; var a = affLink(e.target); if (a) affBeacon(a, false); }, true);
+    document.addEventListener('contextmenu', function (e) { var a = affLink(e.target); if (a) affBeacon(a, true); }, true);
+    var affTouch = null;
+    document.addEventListener('touchstart', function (e) { var a = affLink(e.target); affTouch = a ? { a: a, t: Date.now() } : null; }, { capture: true, passive: true });
+    document.addEventListener('touchend', function () { if (affTouch && Date.now() - affTouch.t >= 500) affBeacon(affTouch.a, true); affTouch = null; }, { capture: true, passive: true });
+    document.addEventListener('touchmove', function () { affTouch = null; }, { capture: true, passive: true });
   }
 
   // Similar-places clicks (2026-08-23, 11月判定の指標④): links inside .nh-simplaces fire
@@ -304,7 +315,30 @@
     }, true);
   }
 
-  function run() { wireAffs(); injectFoodAff(); }
+  // Per-article label on partner links (2026-12-20), so the partner's own report says which
+  // article a click or sale came from even when our beacon misses it (ad blockers, new tabs).
+  //  - Viator: campaign=<page> (letters, digits and dashes only, per Viator's partner docs);
+  //    replaces the generic campaign=nihongohub-blog on the injected "Book experiences" link.
+  //  - Awin (12Go): clickref=<page>, placed before ued= as Awin asks for hand-built links.
+  // GetYourGuide / Involve Asia / Travelpayouts short links: no confirmed way yet, left as is.
+  function tagPartnerLinks() {
+    var page = pageSlug();
+    var dash = page.replace(/_/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 48) || 'index';
+    document.querySelectorAll('a[href*="viator.com"]').forEach(function (a) {
+      var h = a.getAttribute('href') || '';
+      if (/[?&]campaign=nihongohub-blog(&|$)/.test(h)) h = h.replace(/([?&]campaign=)nihongohub-blog/, '$1' + dash);
+      else if (!/[?&]campaign=/.test(h) && /[?&]pid=/.test(h)) h = addParam(h, 'campaign', dash);
+      a.setAttribute('href', h);
+    });
+    document.querySelectorAll('a[href*="awin1.com/cread.php"]').forEach(function (a) {
+      var h = a.getAttribute('href') || '';
+      if (/[?&]clickref=/.test(h)) return;
+      var i = h.indexOf('&ued=');
+      a.setAttribute('href', i >= 0 ? h.slice(0, i) + '&clickref=' + page + h.slice(i) : addParam(h, 'clickref', page));
+    });
+  }
+
+  function run() { wireAffs(); injectFoodAff(); tagPartnerLinks(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();

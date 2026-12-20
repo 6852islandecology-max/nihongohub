@@ -186,11 +186,13 @@ if (navs.length) {
 // or aff_<network>__<page-slug> (per-page since 2026-08-12); the first "__" splits
 // network from page. Show network totals plus a per-page breakdown per network.
 const affTot = {};
+const affHold = {}; // aff_hold_<partner>__<page>: menu opened on a partner link (may or may not have opened it)
 const affByPage = {};
 for (const r of rows) {
   for (const [k, v] of Object.entries(r.counts)) {
     if (!k.startsWith("aff_")) continue;
     const rest = k.slice(4);
+    if (rest.startsWith("hold_")) { affHold[rest.slice(5).split("__")[0]] = (affHold[rest.slice(5).split("__")[0]] || 0) + v; continue; } // right-click / long-press (2026-12-20), not a click
     const cut = rest.indexOf("__");
     const net = cut >= 0 ? rest.slice(0, cut) : rest;
     affTot[net] = (affTot[net] || 0) + v;
@@ -202,6 +204,8 @@ for (const r of rows) {
 }
 const affs = Object.entries(affTot).sort((a, b) => b[1] - a[1]);
 console.log("affiliate clicks: " + (affs.length ? affs.map(([s, v]) => `${s}=${v}`).join("  ") : "0"));
+const holds = Object.entries(affHold).sort((a, b) => b[1] - a[1]);
+if (holds.length) console.log("affiliate link menus (right-click / long-press, not clicks): " + holds.map(([s, v]) => `${s}=${v}`).join("  "));
 for (const [net] of affs) {
   const pages = Object.entries(affByPage[net] || {}).sort((a, b) => b[1] - a[1]);
   if (pages.length) console.log(`  ${net} by page: ` + pages.map(([s, v]) => `${s}=${v}`).join("  "));
