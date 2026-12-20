@@ -266,6 +266,71 @@
       "source": "/blog/hokkaido.html",
       "destination": "/blog/hokkaido-v2.html",
       "permanent": true
+    },
+    {
+      "source": "/blog/quiz.html",
+      "destination": "/quiz.html",
+      "permanent": true
+    },
+    {
+      "source": "/47",
+      "destination": "/blog/japan-prefectures.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/zh/study-japanese-in-japan.html",
+      "destination": "/blog/study-japanese-in-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/id/study-japanese-in-japan.html",
+      "destination": "/blog/study-japanese-in-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/zh/wildlife-watching-japan.html",
+      "destination": "/blog/wildlife-watching-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/th/wildlife-watching-japan.html",
+      "destination": "/blog/wildlife-watching-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/id/wildlife-watching-japan.html",
+      "destination": "/blog/wildlife-watching-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/zh/japan-premium-experiences.html",
+      "destination": "/blog/japan-premium-experiences.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/th/japan-premium-experiences.html",
+      "destination": "/blog/japan-premium-experiences.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/id/japan-premium-experiences.html",
+      "destination": "/blog/japan-premium-experiences.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/id/pokefuta-pokemon-manholes-japan.html",
+      "destination": "/blog/pokefuta-pokemon-manholes-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/th/pokefuta-pokemon-manholes-japan.html",
+      "destination": "/blog/pokefuta-pokemon-manholes-japan.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/id/luxury-ryokan-guide.html",
+      "destination": "/blog/luxury-ryokan-guide.html",
+      "permanent": true
     }
   ]
 }
