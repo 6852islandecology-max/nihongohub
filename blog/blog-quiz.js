@@ -343,6 +343,24 @@
   else run();
 })();
 
+// Privacy policy link in the article footer (2026-12-22). Article footers are written per page,
+// so the link is added next to the existing "Affiliate disclosure" link, keeping its relative path.
+(function(){
+  function addPrivacy() {
+    var f = document.querySelector('footer');
+    if (!f || f.querySelector('a[href$="privacy.html"]')) return;
+    var aff = f.querySelector('a[href$="affiliate.html"]');
+    if (!aff) return;
+    var a = document.createElement('a');
+    a.href = aff.getAttribute('href').replace(/affiliate\.html$/, 'privacy.html');
+    a.textContent = 'Privacy';
+    aff.parentNode.insertBefore(a, aff.nextSibling);
+    aff.parentNode.insertBefore(document.createTextNode(' · '), a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addPrivacy);
+  else addPrivacy();
+})();
+
 // GetYourGuide partner analytics — attributes GYG bookings to partner O3QOXKH.
 // Injected once on every blog/killer page (this script is shared site-wide).
 (function(){
