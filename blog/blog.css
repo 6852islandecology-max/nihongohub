@@ -71,7 +71,7 @@ a{color:var(--red)}
 
 /* ── affiliate / offer boxes ── */
 .aff{background:var(--white);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--r);padding:15px 18px;margin:22px 0}
-.aff .pr{font:700 9px/1 var(--sans);letter-spacing:.14em;background:var(--accent);color:var(--ink);padding:3px 7px;border-radius:4px}
+.aff .pr{font:700 11px/1 var(--sans);letter-spacing:.04em;background:var(--accent);color:var(--ink);padding:3px 7px;border-radius:4px}
 .aff a{display:inline-block;margin:8px 12px 0 0;font-weight:700}
 .disclose{font-size:12.5px;color:var(--muted);margin-top:8px}
 

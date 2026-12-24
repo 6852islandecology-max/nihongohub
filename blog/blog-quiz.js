@@ -119,7 +119,6 @@
     // (A) Deep-link networks — set your partner/affiliate ID; it is appended as a query param,
     //     preserving the destination page the link already points to.
     booking_aid:      '', // Booking.com Partner ID        → ?aid=XXX on booking.com links
-    klook_aid:        '', // (unused: Involve Asia gives a redirect link, not an aid → see klook_url)
     agoda_cid:        '', // Agoda CID                     → ?cid=XXX on agoda.com links
     getyourguide_pid: 'O3QOXKH', // GetYourGuide partner_id (approved 2026-06-08) → ?partner_id=XXX on getyourguide.com links
     viator_pid:       'P00304316', // Viator pid (selector.viator.com, 2026-08-12) → ?pid=XXX (+mcid/medium rows below) on viator.com links
@@ -129,15 +128,13 @@
     gogonihon_url:    '', // Go! Go! Nihon (study-abroad lead) full affiliate URL
     italki_url:       'https://www.italki.com/affshare?ref=af32477782', // italki — approved 2026-06-08
     preply_url:       '', // Preply (Involve Asia) — 申請中/pending, no link yet
-    klook_url:        '', // Klook (Involve Asia) — 申請中/pending; KKday below fills the slot until approved
-    kkday_url:        'https://invl.me/clnitig', // KKday (Involve Asia) — Japan tours & tickets; substitutes in data-aff="klook" slots
+    // Klook and KKday have no entry here: articles link to the page itself, and Travelpayouts
+    // Drive (loaded below) turns plain klook.com / kkday.com links into tracked ones (2026-12-25).
     // (C) Legacy link-box injection on prefecture articles (adds a labelled link to .aff > div)
     jrpass_url:       '', // Full JR Pass affiliate URL
     airalo_url:       '', // Full Airalo eSIM affiliate URL (deprecated in favour of Yesim)
     yesim_url:        'https://yesim.tpx.lu/nIn4jqFi', // Yesim eSIM (Travelpayouts, 18% / 90-day) — approved 2026-06-08
-    viator_url:       'https://www.viator.com/Japan/d16-ttd?pid=P00304316&mcid=42383&medium=link&campaign=nihongohub-blog', // Viator Japan top (generic "book experiences" link, 2026-08-12)
-    ninjawifi_url:    'https://invl.app/clnitht', // NINJA WiFi (Involve Asia) — pocket WiFi rental
-    byfood_url:       'https://invl.us/clnithx', // byFood (Involve Asia) — Japan food tours & experiences
+    byfood_url:       'https://invl.us/clnithx', // byFood (Involve Asia) — Japan food tours & experiences (authored links on the prefecture v2 pages)
     twelvego_url:     'https://www.awin1.com/cread.php?awinmid=114908&awinaffid=2928013&ued=https%3A%2F%2F12go.asia%2Fen%2Ftravel%2Fjapan', // 12Go Asia (Awin, advertiser 114908) — buses/trains/ferries across Asia, approved 2026-06-10
     buyee_url:        'https://buyee.jp/?fc=6a7c72e051a83', // Buyee friend-referral URL (2026-08-12) — reward = ¥1,000-off intl-shipping coupon per first order; reader gets signup coupon. Cash-affiliate channel (Indoleads?) unverified; swap in if approved.
     zenmarket_url:    '', // ZenMarket — application dead (no reply 30+ days, closed 2026-08-12); honest fallback = zenmarket.jp/en
@@ -147,6 +144,8 @@
     wise_url:         '', // Wise (remittance, Partnerize) full tracking URL — set after approval; lifetime cookie
     safetywing_url:   'https://safetywing.com/?referenceID=26544346&utm_source=26544346&utm_medium=Ambassador', // SafetyWing Ambassador (referenceID 26544346) — approved 2026-06-12, 364-day cookie
   };
+
+  var LANG = (location.pathname.match(/\/blog\/(zh|es|th|id)\//) || [])[1] || 'en';
 
   function addParam(url, key, val) {
     return url + (url.indexOf('?') >= 0 ? '&' : '?') + key + '=' + encodeURIComponent(val);
@@ -166,7 +165,6 @@
 
   var DOMAIN_PARAM = [
     ['booking.com',      'aid',        AFF.booking_aid],
-    ['klook.com',        'aid',        AFF.klook_aid],
     ['agoda.com',        'cid',        AFF.agoda_cid],
     ['getyourguide.com', 'partner_id', AFF.getyourguide_pid],
     ['viator.com',       'pid',        AFF.viator_pid],
@@ -174,19 +172,12 @@
     ['viator.com',       'medium',     AFF.viator_pid ? 'link' : ''],
     ['amazon.com',       'tag',        AFF.amazon_tag],
   ];
-  var FULL = { gogonihon: AFF.gogonihon_url, italki: AFF.italki_url, yesim: AFF.yesim_url, ninjawifi: AFF.ninjawifi_url, preply: AFF.preply_url, klook: AFF.klook_url || AFF.kkday_url, byfood: AFF.byfood_url, buyee: AFF.buyee_url, zenmarket: AFF.zenmarket_url, remambo: AFF.remambo_url, neokyo: AFF.neokyo_url, whiterabbit: AFF.whiterabbit_url, twelvego: AFF.twelvego_url, wise: AFF.wise_url, safetywing: AFF.safetywing_url };
+  var FULL = { gogonihon: AFF.gogonihon_url, italki: AFF.italki_url, yesim: AFF.yesim_url, preply: AFF.preply_url, byfood: AFF.byfood_url, buyee: AFF.buyee_url, zenmarket: AFF.zenmarket_url, remambo: AFF.remambo_url, neokyo: AFF.neokyo_url, whiterabbit: AFF.whiterabbit_url, twelvego: AFF.twelvego_url, wise: AFF.wise_url, safetywing: AFF.safetywing_url };
 
-  // Map a Klook/KKday href to a KKday destination so the Involve Asia redirect can
-  // deep-link to it (invl.me/...?url=<dest> lands on <dest> with tracking intact —
-  // verified 2026-08-29). KKday URLs pass through; Klook city/search URLs become
-  // KKday keyword searches; anything else returns '' (generic KKday landing).
-  function kkdayTarget(h) {
-    if (h.indexOf('kkday.com') >= 0) return h;
-    var m = h.match(/klook\.com\/[^\/]*\/city\/\d+-([a-z-]+?)-things-to-do/);
-    if (!m) m = h.match(/klook\.com\/[^\/]*\/search\/?\?query=([^&]+)/);
-    if (m) return 'https://www.kkday.com/en/product/productlist?keyword=' + encodeURIComponent(decodeURIComponent(m[1]).replace(/-/g, ' '));
-    return '';
-  }
+  var ESIM_LABEL = {
+    en: 'Japan eSIM (Yesim) →', zh: '日本上網 eSIM（Yesim）→', es: 'eSIM para Japón (Yesim) →',
+    th: 'eSIM สำหรับญี่ปุ่น (Yesim) →', id: 'eSIM untuk Jepang (Yesim) →'
+  };
 
   function wireAffs() {
     // Rewrite every affiliate anchor on the page — including ones outside .aff boxes,
@@ -194,11 +185,6 @@
     // skipped, so unconfigured links keep their honest non-affiliate fallback.
     document.querySelectorAll('a[data-aff]').forEach(function(a) {
       var key = a.getAttribute('data-aff');
-      if (key === 'klook' && !AFF.klook_url && AFF.kkday_url) { // KKday substitution, destination preserved
-        var t = kkdayTarget(a.getAttribute('href') || '');
-        a.setAttribute('href', t ? AFF.kkday_url + '?url=' + encodeURIComponent(t) : AFF.kkday_url);
-        return;
-      }
       if (key && FULL[key]) { a.setAttribute('href', FULL[key]); return; } // single-landing override
       var h = a.getAttribute('href') || '';
       for (var i = 0; i < DOMAIN_PARAM.length; i++) {
@@ -211,45 +197,42 @@
     });
     document.querySelectorAll('.aff').forEach(function(div) {
       var linkBox = div.querySelector(':scope > div');
-      // Only inject tourist extras (WiFi rental, food tours) into sightseeing-context boxes,
-      // identified by a Klook "tours & tickets" link (the 47 prefecture travel articles).
-      // This keeps them out of tutoring boxes AND the relocation guide's apartment box.
-      var isTravelBox = !!div.querySelector('a[data-aff="klook"]');
+      // Travel boxes are the ones with a tour link or 12Go. This keeps the eSIM out of tutoring
+      // boxes and the relocation guide's apartment box.
+      var isTravelBox = !!div.querySelector('a[data-aff="klook"],a[data-aff="twelvego"]');
       if (linkBox && isTravelBox) {
         if (AFF.jrpass_url) injectLink(linkBox, AFF.jrpass_url, 'JR Pass (save on rail travel) →', 'jrpass');
-        if (AFF.yesim_url) injectLink(linkBox, AFF.yesim_url, 'Japan eSIM (Yesim) →', 'yesim');
+        if (AFF.yesim_url) injectLink(linkBox, AFF.yesim_url, ESIM_LABEL[LANG], 'yesim');
         else if (AFF.airalo_url) injectLink(linkBox, AFF.airalo_url, 'Japan eSIM (Airalo) →', 'airalo');
-        if (AFF.viator_url) injectLink(linkBox, AFF.viator_url, 'Book experiences (Viator) →', 'viator');
-        if (AFF.ninjawifi_url) injectLink(linkBox, AFF.ninjawifi_url, 'Pocket WiFi rental (NINJA WiFi) →', 'ninjawifi');
-        if (AFF.twelvego_url) injectLink(linkBox, AFF.twelvego_url, 'Buses, trains & ferries across Asia (12Go) →', 'twelvego');
       }
     });
+    // The generic "tours & tickets" link pointed at a wrong Klook page (coureg/96), and no reader of an
+    // English page clicked it in 120 days. On the older prefecture pages the /city/ numbers are wrong too
+    // (29-kyoto opens Osaka). Both are removed here instead of in some 250 files. Tour links that an
+    // article sets for its own place or topic stay as written (2026-12-25).
+    document.querySelectorAll('a[data-aff="klook"][href*="klook.com/en-US/coureg/96-"],a[data-aff="klook"][href*="klook.com/en-US/city/"]')
+      .forEach(function(a) { a.remove(); });
   }
 
-  // byFood belongs in the food context, not the hotel box: drop a byFood CTA right under
-  // the "What to eat" section. Matched by the localized heading (en/zh/es/th/id) so it lands
-  // correctly regardless of layout or language; prefecture pages only (they carry a Klook link).
-  var EAT_HEADINGS = ['what to eat', '必吃美食', 'qué comer', 'ต้องกิน', 'yang wajib dicoba'];
-  function injectFoodAff() {
-    if (!AFF.byfood_url) return;
-    if (!document.querySelector('a[data-aff="klook"]')) return; // prefecture travel pages only
-    if (document.querySelector('a[data-aff="byfood"]')) return; // already placed
-    var h2s = document.querySelectorAll('h2'), foodH2 = null;
-    for (var i = 0; i < h2s.length; i++) {
-      if (EAT_HEADINGS.indexOf(h2s[i].textContent.trim().toLowerCase()) >= 0) { foodH2 = h2s[i]; break; }
-    }
-    if (!foodH2) return;
-    var p = foodH2.nextElementSibling;
-    var anchor = (p && p.tagName === 'P') ? p : foodH2;
-    var box = document.createElement('div');
-    box.className = 'aff'; box.style.cssText = 'margin-top:8px';
-    box.innerHTML = '<span class="pr">PR</span> ';
-    var a = document.createElement('a');
-    a.href = AFF.byfood_url; a.target = '_blank'; a.rel = 'sponsored noopener';
-    a.setAttribute('data-aff', 'byfood');
-    a.textContent = 'Join a local food tour or cooking class (byFood) →';
-    box.appendChild(a);
-    anchor.insertAdjacentElement('afterend', box);
+  // Ad labels in the reader's language (2026-12-25). "PR" is the Japanese custom, and readers abroad
+  // may not take it as advertising. Boxes get the first wording; badges inside a button, and the
+  // "(PR)" at the end of a link text on the prefecture v2 pages, get the short one.
+  var AD_LABEL = {
+    en: ['Paid links', 'Ad'], zh: ['廣告連結', '廣告'], es: ['Enlaces publicitarios', 'Anuncio'],
+    th: ['ลิงก์โฆษณา', 'โฆษณา'], id: ['Tautan iklan', 'Iklan']
+  };
+  function labelAds() {
+    var word = AD_LABEL[LANG];
+    document.querySelectorAll('.pr').forEach(function(el) {
+      if (el.textContent.trim() !== 'PR') return;
+      var btn = el.closest('a');
+      el.textContent = btn ? word[1] : word[0];
+      if (btn) btn.style.whiteSpace = 'normal'; // a longer word may need a second line on phones
+    });
+    document.querySelectorAll('a[data-aff]').forEach(function(a) {
+      var t = a.lastChild;
+      if (t && t.nodeType === 3 && /\(PR\)\s*$/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/\(PR\)\s*$/, '(' + word[1] + ')');
+    });
   }
 
   // First-party affiliate-click beacon: attribute every affiliate click to its traffic
@@ -317,8 +300,7 @@
 
   // Per-article label on partner links (2026-12-20), so the partner's own report says which
   // article a click or sale came from even when our beacon misses it (ad blockers, new tabs).
-  //  - Viator: campaign=<page> (letters, digits and dashes only, per Viator's partner docs);
-  //    replaces the generic campaign=nihongohub-blog on the injected "Book experiences" link.
+  //  - Viator: campaign=<page> (letters, digits and dashes only, per Viator's partner docs).
   //  - Awin (12Go): clickref=<page>, placed before ued= as Awin asks for hand-built links.
   // GetYourGuide / Involve Asia / Travelpayouts short links: no confirmed way yet, left as is.
   function tagPartnerLinks() {
@@ -326,8 +308,7 @@
     var dash = page.replace(/_/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 48) || 'index';
     document.querySelectorAll('a[href*="viator.com"]').forEach(function (a) {
       var h = a.getAttribute('href') || '';
-      if (/[?&]campaign=nihongohub-blog(&|$)/.test(h)) h = h.replace(/([?&]campaign=)nihongohub-blog/, '$1' + dash);
-      else if (!/[?&]campaign=/.test(h) && /[?&]pid=/.test(h)) h = addParam(h, 'campaign', dash);
+      if (!/[?&]campaign=/.test(h) && /[?&]pid=/.test(h)) h = addParam(h, 'campaign', dash);
       a.setAttribute('href', h);
     });
     document.querySelectorAll('a[href*="awin1.com/cread.php"]').forEach(function (a) {
@@ -338,7 +319,7 @@
     });
   }
 
-  function run() { wireAffs(); injectFoodAff(); tagPartnerLinks(); }
+  function run() { wireAffs(); tagPartnerLinks(); labelAds(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();
@@ -372,8 +353,9 @@
   document.head.appendChild(s);
 })();
 
-// Travelpayouts Drive (marker 537499) — auto-monetises Booking.com (and other
-// Travelpayouts-program) links on the page + click analytics. Injected once.
+// Travelpayouts Drive (project 537499) — adds tracking to plain links of the programs this project
+// is connected to (Klook, KKday, Yesim ...) + click analytics. Injected once. Booking.com is NOT
+// connected (the converter answered not_subscribed on 2026-12-24), so hotel links earn nothing yet.
 (function(){
   if (window.__nhTpLoaded || document.querySelector('script[src*="tp-em.com"]')) return;
   window.__nhTpLoaded = true;
@@ -397,6 +379,8 @@
   // science explainer articles (slug contains "science") are not travel-planning pages,
   // so they skip the "plan your trip" cushion links automatically — no per-article edit needed.
   if (!m || EXCLUDE[m] || m.indexOf('science') >= 0) return;
+  // The block is in English and its links are relative; on translated pages some of them were 404.
+  if (/\/blog\/(zh|es|th|id)\//.test(window.location.pathname)) return;
   function run() {
     var article = document.querySelector('article.wrap') || document.querySelector('article');
     if (!article || document.getElementById('nh-killer-links')) return;

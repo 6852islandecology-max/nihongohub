@@ -757,7 +757,7 @@ const PREF_DATA = {
     ],
     affiliates:[
       {name:"Hotels in Tokyo",sub:"Compare stays",url:"https://www.booking.com/city/jp/tokyo.html"},
-      {name:"Things to do",sub:"Tours & tickets",url:"https://www.klook.com/en-US/city/28-tokyo-things-to-do/"}
+      {name:"Things to do",sub:"Tours & tickets",url:"https://www.viator.com/searchResults/all?text=Tokyo%20Japan"}
     ],
     feed:[
       {tag:"trend",title:"What's going viral in Tokyo right now",source:"The Strawberry Snaps",url:"https://thestrawberrysnaps.com/viral-tokyo/"},
@@ -780,7 +780,7 @@ const PREF_DATA = {
     ],
     affiliates:[
       {name:"Hotels in Kyoto",sub:"Ryokan & more",url:"https://www.booking.com/city/jp/kyoto.html"},
-      {name:"Tea & tours",sub:"Local experiences",url:"https://www.klook.com/en-US/city/29-kyoto-things-to-do/"}
+      {name:"Tea & tours",sub:"Local experiences",url:"https://www.viator.com/searchResults/all?text=Kyoto%20Japan"}
     ],
     feed:[
       {tag:"hidden",title:"16 Kyoto hidden gems you won't want to miss",source:"The Invisible Tourist",url:"https://www.theinvisibletourist.com/kyoto-hidden-gems/"},
@@ -804,7 +804,7 @@ const PREF_DATA = {
     ],
     affiliates:[
       {name:"Hotels in Osaka",sub:"Compare stays",url:"https://www.booking.com/city/jp/osaka.html"},
-      {name:"Food & parks",sub:"Tours & tickets",url:"https://www.klook.com/en-US/city/30-osaka-things-to-do/"}
+      {name:"Food & parks",sub:"Tours & tickets",url:"https://www.viator.com/searchResults/all?text=Osaka%20Japan"}
     ],
     quiz:{q:"Which street food was born in Osaka?",opts:["Takoyaki","Ramen","Gyōza","Sushi"],answer:0,
       explain:"Takoyaki (octopus balls) was invented in Osaka in 1935. The city's nickname is 天下の台所, “the nation's kitchen.”"}
@@ -823,7 +823,7 @@ const PREF_DATA = {
     ],
     affiliates:[
       {name:"Hotels in Sapporo",sub:"Compare stays",url:"https://www.booking.com/city/jp/sapporo.html"},
-      {name:"Snow & nature",sub:"Tours & passes",url:"https://www.klook.com/en-US/city/47-sapporo-things-to-do/"}
+      {name:"Snow & nature",sub:"Tours & passes",url:"https://www.viator.com/searchResults/all?text=Hokkaido%20Japan"}
     ],
     quiz:{q:"What is the largest city in Hokkaido?",opts:["Hakodate","Sapporo","Asahikawa","Otaru"],answer:1,
       explain:"Sapporo, host of the 1972 Winter Olympics, is Hokkaido's capital and largest city (~1.9M people)."}
@@ -842,7 +842,7 @@ const PREF_DATA = {
     ],
     affiliates:[
       {name:"Hotels in Okinawa",sub:"Beach resorts",url:"https://www.booking.com/region/jp/okinawa.html"},
-      {name:"Sea & islands",sub:"Diving & tours",url:"https://www.klook.com/en-US/city/265-okinawa-things-to-do/"}
+      {name:"Sea & islands",sub:"Diving & tours",url:"https://www.viator.com/searchResults/all?text=Okinawa%20Japan"}
     ],
     quiz:{q:"Okinawa was historically an independent kingdom called…",opts:["Yamato","Ryūkyū","Ezo","Satsuma"],answer:1,
       explain:"The Ryūkyū Kingdom (1429–1879) traded across Asia before being annexed; its culture still shapes Okinawa today."}
@@ -1136,11 +1136,12 @@ function signatureStrip(d,region){
   return `<div class="sig-strip" style="border-color:${col};box-shadow:inset 5px 0 0 ${col}"><span class="sig-emoji">${emoji}</span><span class="sig-label">${label}</span><span class="sig-score">${best.toUpperCase()} ${bv}/5</span></div>`;
 }
 // Affiliate URL wiring for the map cards (mirrors blog/blog-quiz.js).
-// klook → approved KKday (Involve Asia) landing; GetYourGuide → partner_id;
+// Viator → pid + campaign; GetYourGuide → partner_id;
 // Booking has no tracking ID yet, so it keeps its honest non-affiliate fallback.
 function affUrl(u){
   if(!u) return u;
-  if(u.indexOf('klook.com')>=0) return 'https://invl.me/clnitig';
+  if(u.indexOf('viator.com')>=0 && u.indexOf('pid=')<0)
+    return u + (u.indexOf('?')>=0?'&':'?') + 'pid=P00304316&mcid=42383&medium=link&campaign=prefectures-map';
   if(u.indexOf('getyourguide.com')>=0 && u.indexOf('partner_id=')<0)
     return u + (u.indexOf('?')>=0?'&':'?') + 'partner_id=O3QOXKH&utm_medium=online_publisher';
   return u;
@@ -1150,7 +1151,7 @@ function renderReady(kanji,romaji,region,d,code,key){
   const blogHtml=key?`<div class="block"><a class="blog-cta" href="blog/${key}.html"><span class="tl-emoji">📖</span><span><b>Read the full ${romaji} guide</b> — food, sights, seasons &amp; phrases</span><span class="tl-arrow">OPEN →</span></a></div>`:"";
   const travelHtml=(d.travel&&d.travel.length)?`<div class="block"><div class="block-title">📜 WAYPOINTS</div><div class="travel-list">${d.travel.map(t=>`<a class="travel-link" href="${t.url}" target="_blank" rel="noopener"><span class="tl-emoji">${t.emoji}</span><span>${t.title}</span><span class="tl-arrow">GO →</span></a>`).join("")}</div></div>`:"";
   const areasHtml=(d.areas&&d.areas.length)?`<div class="block"><div class="block-title">🗺️ SUB-AREAS</div><div class="area-chips">${d.areas.map((a,i)=>`<button class="area-chip" data-area="${i}">${a.type==="island"?"🏝️":"🏙️"} ${a.romaji}</button>`).join("")}</div><div class="area-detail" id="area-detail"></div><p class="area-note">Cities &amp; islands within ${romaji} — tap a chip for details.</p></div>`:"";
-  const affHtml=(d.affiliates&&d.affiliates.length)?`<div class="block"><div class="block-title">🏨 INNS &amp; TOURS</div><div class="aff-grid">${d.affiliates.map(a=>`<a class="aff-card" href="${affUrl(a.url)}" target="_blank" rel="sponsored noopener"><span class="aff-pr">PR</span><div class="aff-name">${a.name}</div><div class="aff-sub">${a.sub}</div></a>`).join("")}</div><p class="aff-disclose">Some links are affiliate links (PR). We may earn a commission at no extra cost to you.</p></div>`:"";
+  const affHtml=(d.affiliates&&d.affiliates.length)?`<div class="block"><div class="block-title">🏨 INNS &amp; TOURS</div><div class="aff-grid">${d.affiliates.map(a=>`<a class="aff-card" href="${affUrl(a.url)}" target="_blank" rel="sponsored noopener"><span class="aff-pr">Ad</span><div class="aff-name">${a.name}</div><div class="aff-sub">${a.sub}</div></a>`).join("")}</div><p class="aff-disclose">Some links are affiliate links. We may earn a commission at no extra cost to you.</p></div>`:"";
   const quizHtml=d.quiz?`<div class="block"><div class="battle" data-answer="${d.quiz.answer}" data-romaji="${romaji}"><div class="battle-tag"><span class="blink">⚔️</span> BATTLE · ${romaji}</div><div class="battle-q">${d.quiz.q}</div><div class="battle-opts">${d.quiz.opts.map((o,i)=>`<button class="battle-opt" data-i="${i}">${o}</button>`).join("")}</div><div class="battle-result"></div><div class="battle-explain">${d.quiz.explain}</div><a class="battle-cta" href="quiz.html">GET A DAILY QUIZ — FREE →</a></div></div>`:`<div class="block" style="text-align:center"><a class="battle-cta" href="quiz.html">GET A FREE DAILY JAPANESE QUIZ →</a></div>`;
   return `
   <div class="card-head"><span class="blink">▶</span> NOW ENTERING</div>
