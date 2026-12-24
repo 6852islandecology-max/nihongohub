@@ -206,8 +206,8 @@
         else if (AFF.airalo_url) injectLink(linkBox, AFF.airalo_url, 'Japan eSIM (Airalo) →', 'airalo');
       }
     });
-    // The generic "tours & tickets" link pointed at a wrong Klook page (coureg/96), and no reader of an
-    // English page clicked it in 120 days. On the older prefecture pages the /city/ numbers are wrong too
+    // The generic "tours & tickets" link names a Klook page that no longer exists (coureg/96, 404), and no
+    // reader of an English page clicked it in 120 days. On the older prefecture pages the /city/ numbers are wrong
     // (29-kyoto opens Osaka). Both are removed here instead of in some 250 files. Tour links that an
     // article sets for its own place or topic stay as written (2026-12-25).
     document.querySelectorAll('a[data-aff="klook"][href*="klook.com/en-US/coureg/96-"],a[data-aff="klook"][href*="klook.com/en-US/city/"]')
